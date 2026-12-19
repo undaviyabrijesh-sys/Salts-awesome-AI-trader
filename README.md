@@ -14,9 +14,50 @@ The AI must distinguish:
 
 No strategy becomes live merely because it appears in a video or an LLM proposes it.
 
-## Initial product scope
+## Current milestone: Video Learning foundation
 
-1. Video Learning Studio (first priority).
+The first backend slice is now in the repository:
+- FastAPI application and health endpoint.
+- Video upload endpoint with extension and size checks.
+- SQLite lesson metadata registry for local development.
+- Local media storage for development.
+- Best-effort FFprobe duration extraction.
+- API endpoints to list and inspect uploaded lessons.
+- Smoke tests for health and invalid upload rejection.
+
+This is an ingestion foundation, not yet the complete AI video-learning pipeline. Transcription, OCR, vision analysis, timestamp alignment, semantic retrieval and strategy extraction are subsequent steps.
+
+## Run locally
+
+Requires Python 3.11+.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+uvicorn backend.app.main:app --reload
+```
+
+On Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Open API documentation at http://127.0.0.1:8000/docs.
+
+### First endpoints
+
+- `GET /health`
+- `POST /api/v1/lessons/upload`
+- `GET /api/v1/lessons`
+- `GET /api/v1/lessons/{lesson_id}`
+
+Uploaded media and SQLite metadata are stored under the local `data/` directory by default. This is for development only; production will use durable object storage and a managed database.
+
+## Planned product scope
+
+1. Video Learning Studio.
 2. Trading knowledge library with timestamped evidence.
 3. Strategy hypothesis and specification builder.
 4. Historical backtesting and validation.
@@ -35,17 +76,6 @@ No strategy becomes live merely because it appears in a video or an LLM proposes
 - Trading: one strategy contract shared by research, backtest, paper and live runtimes.
 - Safety: deterministic risk service and broker-side constraints independent of the AI.
 
-## Video Learning: required behaviour
-
-A course lesson is not just a transcript. Trading instruction often depends on chart drawings, candles, price levels, indicators, order-flow panels and instructor cursor actions. The ingestion pipeline must synchronize:
-- Audio transcript with word/segment timestamps.
-- Scene boundaries and selected video frames.
-- OCR text, chart labels and visible indicator values.
-- Visual descriptions and chart-state observations.
-- Instructor explanations and extracted rule candidates.
-
-Every extracted rule must link back to source video timestamps and supporting transcript/frame evidence. Uncertain values must remain unknown rather than being guessed.
-
 ## Repository principles
 
 - Build in small, testable milestones.
@@ -55,8 +85,7 @@ Every extracted rule must link back to source video timestamps and supporting tr
 - Never store broker secrets in source control.
 - Keep live execution disabled until compliance, broker integration, validation and risk gates are implemented and tested.
 
-## Status
+## Documentation
 
-Project bootstrap. Video Learning Studio is the first engineering milestone.
-
-See [Video Learning Architecture](docs/VIDEO_LEARNING_ARCHITECTURE.md).
+- [Video Learning Architecture](docs/VIDEO_LEARNING_ARCHITECTURE.md)
+- [Open-source Trading Engine Evaluation](docs/OPEN_SOURCE_TRADING_ENGINE_EVALUATION.md)
