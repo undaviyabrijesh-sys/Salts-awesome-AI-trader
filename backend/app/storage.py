@@ -26,7 +26,8 @@ def download_to_local(storage_uri: str) -> str:
     if storage_uri.startswith("s3://"):
         _, remainder = storage_uri.split("s3://", 1)
         bucket, key = remainder.split("/", 1)
-        destination = Path(settings.upload_dir) / Path(key).name
+        # Preserve the job-specific object path so same-named uploads never collide.
+        destination = Path(settings.upload_dir) / key
         destination.parent.mkdir(parents=True, exist_ok=True)
         boto3.client("s3", region_name=settings.aws_region).download_file(bucket, key, str(destination))
         return str(destination)
