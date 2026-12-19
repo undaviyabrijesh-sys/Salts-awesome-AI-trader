@@ -1,6 +1,7 @@
 from pathlib import Path
 from uuid import uuid4
 from fastapi import FastAPI, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from rq.job import Job
 from rq.exceptions import NoSuchJobError
 from .config import settings
@@ -30,6 +31,8 @@ async def upload_video(file: UploadFile = File(...), title: str | None = None):
     extension = Path(filename).suffix.lower()
     if extension not in settings.allowed_extensions:
         raise HTTPException(415, f"Unsupported video type. Allowed: {sorted(settings.allowed_extensions)}")
+    if file.size is not None and file.size > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(413, f"Video exceeds the {settings.max_upload_mb} MB upload limit.")
 
     job_id = str(uuid4())
     object_key = f"courses/{job_id}/{filename}"
@@ -73,6 +76,6 @@ def get_job(job_id: str):
     }
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def root():
-    return {"name": settings.app_name, "docs": "/docs", "health": "/health"}
+    return FileResponse(Path(__file__).with_name("index.html"))
